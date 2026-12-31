@@ -4,7 +4,9 @@
 
 At 22 km/h, yes, with two minutes to spare. But my last few kilometers have an 83% rain chance. And if I ride slower, the same forecast catches me even on an 11:00 start. Slipstream works backward from arrival and shows exactly where a plan falls apart.
 
-**[Try it offline](docs/replay.html) · [Watch the 103-second demo](docs/Slipstream-demo.mp4) · [Captions](docs/Slipstream.srt) · [Short write-up](docs/submission.md)**
+**[Try Slipstream live — no login or download](https://slipstream-quackathon.vercel.app/) · [Watch the 103-second demo](docs/Slipstream-demo.mp4) · [Captions](docs/Slipstream.srt) · [Short write-up](docs/submission.md) · [Offline replay](docs/replay.html)**
+
+The live planner opens with a recorded example. Enter two towns and press **Plan route** to fetch a fresh route and forecast through Produck MCP. The API key remains server-side; the hosted demo limits public requests. Live forecasts were tested for Bengaluru → Devanahalli (42.8 km, Asia/Kolkata) and Kyoto → Osaka (51.5 km, Asia/Tokyo), as well as Amsterdam → Utrecht.
 
 On GitHub, use **Download raw file** on the HTML or video page and open the saved file. The replay works without a server, key or network.
 

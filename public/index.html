@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slipstream · Cycling weather planner</title>
+    <link rel="stylesheet" href="/leaflet.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/leaflet.js"></script>
+    <script src="/icons.js"></script>
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="42" height="32" viewBox="0 0 42 32" aria-hidden="true">
+          <path fill="#244fed" d="M0 28 14 4h8L8 28zm11 0L25 4h8L19 28zm11 0L36 4h6L28 28z" /></svg
+        >Slipstream
+      </div>
+      <span class="tag">Ride planner</span>
+      <nav>
+        <button id="saved" aria-label="Saved rides"><i data-lucide="bookmark"></i><span>Saved rides</span></button
+        ><button id="runs">
+          <span class="dot"></span><span id="status">Produck MCP</span
+          ><i data-lucide="chevron-down"></i></button
+        ><button id="help" aria-label="How scoring works"><i data-lucide="circle-help"></i></button>
+      </nav>
+    </header>
+    <main>
+      <aside>
+        <form id="planner">
+          <div class="row">
+            <h1>Plan your ride</h1>
+            <button type="button" class="text" id="examples">
+              Try a route <i data-lucide="chevron-down"></i>
+            </button>
+          </div>
+          <div class="fields">
+            <label
+              ><b>A</b
+              ><input
+                aria-label="Start town"
+                id="from"
+                required
+                minlength="2"
+                maxlength="65"
+                value="Amsterdam"
+                placeholder="Start town"
+            /></label>
+            <label
+              ><b>B</b
+              ><input
+                aria-label="End town"
+                id="to"
+                required
+                minlength="2"
+                maxlength="65"
+                value="Utrecht"
+                placeholder="End town"
+            /></label>
+            <button id="swap" type="button" aria-label="Reverse route">
+              <i data-lucide="arrow-down-up"></i>
+            </button>
+          </div>
+          <div class="row speed">
+            <label for="pace"><i data-lucide="bike"></i> Average speed</label
+            ><output id="speed"></output>
+          </div>
+          <input
+            type="range"
+            id="pace"
+            min="10"
+            max="40"
+            step="1"
+            value="22"
+            aria-label="Average speed in kilometres per hour"
+          />
+          <button class="primary" id="go">Find best time <i data-lucide="arrow-right"></i></button>
+          <div id="error" role="alert"></div>
+        </form>
+        <div id="result" aria-live="polite"></div>
+      </aside>
+      <section class="view">
+        <div class="mapwrap">
+          <div id="map"></div>
+          <div id="summary"></div>
+          <div class="mapbuttons">
+            <button id="plus" aria-label="Zoom in"><i data-lucide="plus"></i></button
+            ><button id="minus" aria-label="Zoom out"><i data-lucide="minus"></i></button
+            ><button id="fit" aria-label="Fit route"><i data-lucide="scan"></i></button>
+          </div>
+          <div id="mapAlert" role="status" hidden>
+            Map tiles unavailable · Route geometry still shown
+          </div>
+          <div id="legend"><b>Wind</b><span>Tail</span><span>Cross</span><span>Head</span></div>
+          <button id="preview" hidden><i data-lucide="play"></i> Preview ride</button>
+          <div id="replay" hidden>
+            <div class="row">
+              <button id="play" aria-label="Pause preview"></button>
+              <div id="spot"></div>
+              <button id="dismiss" aria-label="Close preview"><i data-lucide="x"></i></button>
+            </div>
+            <input
+              id="progress"
+              type="range"
+              min="0"
+              max="12"
+              value="0"
+              aria-label="Forecast checkpoint"
+            />
+          </div>
+          <div id="loading" role="status">
+            <div class="loader"></div>
+            <strong>Finding your ride…</strong><small>Matching towns, roads and forecasts</small>
+          </div>
+        </div>
+        <section id="timeline"></section>
+      </section>
+    </main>
+    <dialog id="modal" aria-labelledby="title">
+      <div class="row">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

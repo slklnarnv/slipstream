@@ -1,0 +1,20 @@
+{
+  "name": "slipstream",
+  "version": "1.0.0",
+  "description": "Choose a cycling departure hour using weather along your route.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs && node docs/compare.mjs && node docs/replay.mjs --check",
+    "test:live": "node tests/live.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.2",
+    "leaflet": "^1.9.4",
+    "lucide": "^1.97.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

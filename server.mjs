@@ -7,6 +7,9 @@ const port = Number(process.env.PORT || 4173)
 const key = process.env.PRODUCK_API_KEY
 const files = {
   '/': 'public/index.html',
+  '/arrival.mjs': 'public/arrival.mjs',
+  '/arrival.css': 'public/arrival.css',
+  '/window.mjs': 'public/window.mjs',
   '/app.mjs': 'public/app.mjs',
   '/ride.mjs': 'public/ride.mjs',
   '/style.css': 'public/style.css',
@@ -48,7 +51,9 @@ async function plan(body, trace) {
   if (!city(from) || !city(to) || from.trim().toLowerCase() === to.trim().toLowerCase())
     throw new Issue('Choose two different towns.', 400)
   const api = client(key, trace)
-  const [geo, route, forecast] = await api.discover()
+  const [geo, route, forecast] = await cached(
+    'discovery', 300000, () => api.discover(), trace, 'Provider route IDs · 5 min',
+  )
   async function place(q) {
     const [name, ...rest] = q.split(',').map((x) => x.trim())
     const opts = await cached(

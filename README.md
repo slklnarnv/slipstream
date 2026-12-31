@@ -1,14 +1,49 @@
 # Slipstream
 
-**Which hour should I leave by bike?** Slipstream compares departure times using the forecast where the rider will be, when they get there. Change your pace and the same roads can have a different best hour.
+**I need to cycle 43 km to Utrecht by 14:00. Can I leave at noon?**
 
-![Slipstream cycling planner showing wind along the Amsterdam to Utrecht route](docs/ride.png)
+At 22 km/h, yes, with two minutes to spare. But my last few kilometers have an 83% rain chance. And if I ride slower, the same forecast catches me even on an 11:00 start. Slipstream works backward from arrival and shows exactly where a plan falls apart.
 
-## Verify without a key
+**[Try it offline](docs/replay.html) · [Watch the 103-second demo](docs/Slipstream-demo.mp4) · [Captions](docs/Slipstream.srt) · [Short write-up](docs/submission.md)**
 
-Download [the offline replay](docs/replay.html) and open the file locally in a browser. It works without a server, installation or network. Expand a date and speed to inspect every scored start and the top ride's 13 checkpoints. This is a historical comparison, separate from the live planner.
+On GitHub, use **Download raw file** on the HTML or video page and open the saved file. The replay works without a server, key or network.
 
-With Node 22+, run `node docs/compare.mjs` to check the demo numbers and `node docs/replay.mjs --check` to recompute the entire page from the saved inputs. Omit `--check` to regenerate it. Neither command needs npm packages. See the [submission write-up](docs/submission.md).
+![Slipstream inspecting why the 11 o’clock ride misses the rain limit](docs/arrival.png)
+
+## Reproduce the decision
+
+Open the replay and choose **Arrive by**. Keep the default **31 Dec 05:35 UTC** recording. This example uses an Amsterdam → Utrecht forecast recorded **31 December 2026 at 05:35 UTC**, for a **1 January 2027** ride. Times are local to Amsterdam. Make these changes in order.
+
+| Rider’s question | Control | Latest qualifying hourly start |
+| --- | --- | --- |
+| Can I arrive by 14:00? | Keep both speeds at 22 km/h | 12:00, arriving by 13:58 |
+| What if my rain ceiling is 80%? | Peak rain ≤ 80% | 11:00. Inspect noon to see 83% at 39.6 km |
+| What if I only manage 16 km/h? | If slower → 16 km/h | 10:00. Estimated arrival 11:58–12:43 |
+| What if gusts above 40 km/h rule out a ride? | Gusts ≤ 40 km/h | No match. Even the lowest peak across tested speeds is 46.8 km/h |
+
+**Why does 11:00 fail?** Before setting the gust ceiling, select 11:00 and switch the inspection speed between 22 and 16. At 16 km/h you reach the finish around 13:42 and the nearest hourly forecast is 83%. Scrub the 13 checkpoints to follow the conditions. Strong gusts still warrant caution at 10:00. Check current warnings and road access independently.
+
+### What counts as a match
+
+[The deadline solver](public/window.mjs) checks each remaining hourly start on the selected date at every whole speed in the chosen range. Each scenario holds speed constant. Checking only the endpoints can miss a shower in the middle. One late arrival, missing forecast or limit violation disqualifies the start. The latest passing start wins regardless of score. Earlier starts can also fail.
+
+The deadline is on the same date in the departure town’s zone. We compare exact instants, round displayed arrival bounds up to the minute, use the first occurrence of a repeated deadline and reject skipped times. If nothing fits, we test removing one constraint at a time, holding the rest fixed, and show the first useful bound in gust, rain, daylight, deadline order. Rider limits never change automatically.
+
+Close **Arrive by** to return to the separate score view. Arrival controls start with that view’s pace and limits each time. Use the score view for flexible rides, date selection and town comparisons. All results are estimates, with hourly samples, no stops and no terrain-based changes in pace. Rain means the highest individual checkpoint probability, not the chance of getting wet on the whole trip.
+
+## Compare the forecasts
+
+In the December 31 recording, the unrestricted score view at 22 km/h picks noon with town weather and 10:00 along the route. That change lowers peak rain chance from 83% to 47% but raises peak gusts from 42.1 to 49 km/h. For Bengaluru → Devanahalli both pick 07:00. The town comparison reuses the hourly forecast at the start for the same times and headings.
+
+For a different result, select **Amsterdam · 30 Dec** at 22 km/h on January 1. Both score models choose 14:00. Set peak rain to 80% and only the route moves to 13:00. Peak rain falls from 88% to 77%, while average headwind rises from 8.8 to 12.7 km/h.
+
+## Check the evidence
+
+- The [original forecast](docs/forecast-sample.json) has 13 sample locations. Its path is schematic. [December 30 observations](docs/observations.json) summarize the original calls. [All eight original comparisons](docs/report.html) include a simpler departure snapshot. Without limits, town and route agree on five top hours, including all four full days.
+- Select a **31 Dec** recording and expand **Route, scoring and Produck calls** to see the track, export GPX and inspect call outcomes. Two initial discovery runs returned 503 before provider execution. Separate reruns succeeded at 05:35 UTC. Both [05:35 UTC recorded responses](docs/routes.json) retain selected fields, including track geometry, hourly data and app-observed timings and attempts. These are successful reruns only. No raw sessions or independent certification.
+- [Compare all four recordings](docs/matrix.md) across every available date, two speeds and five preferences. With the 80% limit, 17 pairs agree, 13 pick different hours, one has only a town match and one has neither. The cases overlap and include partial days. No observed outcomes or accuracy advantage are established.
+- The video uses automated browser interactions, close-ups, captions and an AI-generated voice. The first 72 seconds replay the 05:35 UTC inputs. **01:12–01:36** shows a separate [live validation](docs/validation.json) at 10:33 UTC with accelerated loading and playback. One search and four executes completed on the first attempt. Open **Amsterdam → Utrecht · 31 Dec 10:33 UTC** to inspect that forecast. The 10:00 pick still holds with a 16–22 km/h range and 80% rain ceiling. Its highest gust across those speeds changed from 49.0 to 42.8 km/h, still over 40. The live planner uses the same arrival code. [Live planner screenshot](docs/ride.png). GPX exports from both full tracks were parsed and matched against all 870 and 670 coordinates respectively.
+- With Node 22+ alone run `node docs/compare.mjs`, then `node docs/replay.mjs --check`, `node docs/report.mjs --check` and `node docs/matrix.mjs --check`. Omit `--check` to regenerate each artifact. All run inside `npm test`.
 
 ## Run the live planner locally
 
@@ -38,47 +73,21 @@ unset PRODUCK_API_KEY
 
 Open [127.0.0.1:4173](http://127.0.0.1:4173). The initial Amsterdam → Utrecht example makes a live request. Press Ctrl+C to stop. If PowerShell blocks npm scripts, use `npm.cmd` for all npm commands.
 
+### Optional browser regression test
+
+With Chrome installed, run `npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.66.1`, then `node tests/browser.cjs`. The test uses port 44769 on loopback, intercepts planner requests with the recorded routes, blocks remote tiles, simulates a 503 and checks recovery, local pace changes and keyboard interaction at desktop and phone widths. It needs no key.
+
 ## Try it in two minutes
 
-[Download the 112-second captioned demo](docs/Slipstream-demo.mp4) or [read the transcript](docs/Slipstream.srt). The recording shows the earlier live build. Warning text, keyboard navigation, mobile labels and town matching have since been refined. For an opt-in live smoke test, keep the server running and use `npm run test:live` in another terminal. This makes real router calls for two routes and prints the observed best hours at two speeds. No exact weather values are hardcoded.
+For an opt-in live smoke test, keep the server running and use `npm run test:live` in another terminal. This makes real router calls for two routes and prints the observed best hours at two speeds. No exact weather values are hardcoded.
 
 1. Open **Produck MCP**. A fresh run shows one discovery call, two geocodes, a bike route and a forecast call. The panel distinguishes cache hits and shows elapsed time and attempts. These are app observations, not organizer-certified logs.
-2. Pick a full date in **Departure window**. Change the average speed. The app ranks that date again, using new arrival times at the same 13 checkpoints. Green is the top hour. Select another bar to compare.
+2. Compare **Town** with **Route** under the ride metrics. If they differ, inspect the town pick on the actual route. Pick a full date in **Departure window**. Change the average speed. The app ranks that date again, using new arrival times at the same 13 checkpoints. Green is the top hour. Select another bar to compare.
 3. Click **Preview ride**. Pause anywhere to see temperature, wind and rain chance. The arrows show wind travel direction. Orange segments indicate a headwind over 5 km/h, green a tailwind over 5 km/h and blue the remainder.
 4. Use **Try a route** for Bengaluru → Devanahalli. All times switch to the start location. Set both towns to the same name to test recovery. The last successful ride remains available.
 5. **Save ride** stores the endpoints and speed in this browser. Reopen for a new forecast. **Export GPX** downloads the full decoded track, including intermediate geometry.
 
-## Why use the whole ride?
-
-![Amsterdam to Utrecht comparison at 22 km/h](docs/comparison.png)
-
-Run `node docs/compare.mjs` offline. It imports the app’s scoring functions and checks a [saved forecast](docs/forecast-sample.json) retrieved on 30 December 2026 at 17:04 UTC. This is one selected example. The app always requests fresh weather.
-
-Compare all 24 hourly starts on 1 January 2027 in Amsterdam local time on the same 43.2 km path. Assume 22 km/h, no stops and the nearest hourly forecast. The earliest tie wins.
-
-| How to choose | Start → finish | Points matched to dark hours | Peak rain chance |
-| --- | --- | --- | --- |
-| Lowest penalty at the first point at departure | 16:00 → 17:58 | 9 of 13 | 89% |
-| Slipstream using all 13 points at estimated arrival | 14:00 → 15:58 | 0 of 13 | 88% |
-
-Both rows describe the full route after choosing a start. The first method uses just the initial heading and Amsterdam weather at departure. The second uses each local heading and forecast. The main difference is daylight. Neither option looks dry. At 12 km/h the first method still picks 16:00 and Slipstream shifts to noon.
-
-**Does location alone explain the earlier departure?** No. Keeping the same headings and arrival times but reusing Amsterdam’s hourly series everywhere also yields 14:00 at 22 km/h. That model gives a peak rain chance of 73% compared with 88% along the route. These figures describe forecasts. We have no observed riding outcomes.
-
-Across all four dates and both speeds, the two time-aware methods agree on 5 of 8 top hours, including all four comparisons with 24 starts. The three differences occur on partial days (30 December at 12 km/h and 2 January at both speeds). These are overlapping forecasts for one route. They cannot establish accuracy or superiority.
-
-The sample retains trip distance, checkpoint coordinates, retrieval time, zones and hourly inputs. Forecast data from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Checkpoints sampled from a GraphHopper route based on [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
-
-### Fresh forecast check
-
-On 31 December at 05:06–05:07 UTC we ran both routes in the browser again. Each run showed one search and four successful execute calls on the first attempt. Changing speed triggered no additional planner requests.
-
-| January 1 start in the departure town | 22 km/h | 12 km/h |
-| --- | --- | --- |
-| Amsterdam → Utrecht | 10:00 | 09:00 |
-| Bengaluru → Devanahalli | 07:00 | 07:00 |
-
-The recommendation can change as forecasts update. The video, offline replay and linked observations retain the December 30 examples. This later check is a separate app observation.
+Rain and gust limits include the chosen value. Daylight requires all 13 sampled hours to be daylight. You can still inspect excluded starts. Limits stay in the current page session. Only the live planner supports arbitrary routes, the street map, animated wind preview and saved rides.
 
 ## How Produck powers the workflow
 
@@ -91,7 +100,7 @@ The Node server speaks Streamable HTTP to `https://agentic.tryproduck.com/mcp`. 
 | `execute` | GraphHopper with the coordinate pair and bike profile | Polyline, distance and climb |
 | `execute` | Open-Meteo hourly weather at 13 equal-distance points along that polyline | Four days of wind, gusts, temperature, daylight and precipitation probability |
 
-Town lookups are cached in memory for 24 hours and paths for six hours. Every submitted route rediscovers the services and requests weather. Pace, playback and departure comparisons run locally. The server binds to loopback, checks the request origin and accepts only a pair of town names. It never executes arbitrary browser-supplied code. Do not expose this local server to the internet without separate access controls and quota limits.
+Town lookups are cached in memory for 24 hours and paths for six hours. Successful discovery is cached for five minutes. Every submitted route requests weather. A cache hit cannot rescue a cold start during a router outage. Pace, playback and departure comparisons run locally. The server binds to loopback, checks the request origin and accepts only a pair of town names. It never executes arbitrary browser-supplied code. Do not expose this local server to the internet without separate access controls and quota limits.
 
 ## How the score works
 
@@ -109,4 +118,4 @@ These are transparent design weights, not a safety model. Peak precipitation pro
 
 ## Credits
 
-[Produck](https://agentic.tryproduck.com/quickstart) · [Open-Meteo forecasts and geocoding](https://open-meteo.com/) · [GeoNames](https://www.geonames.org/) · [GraphHopper](https://www.graphhopper.com/) · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Map display uses Leaflet and the [standard tile service](https://operations.osmfoundation.org/policies/tiles/). Fonts are Manrope and Space Grotesk via Fontsource. Icons by Lucide. Third-party licenses apply to their respective assets and data.
+[Produck](https://agentic.tryproduck.com/quickstart) · [Open-Meteo forecasts and geocoding](https://open-meteo.com/) · [GeoNames](https://www.geonames.org/) · [GraphHopper](https://www.graphhopper.com/) · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Map display uses Leaflet and the [standard tile service](https://operations.osmfoundation.org/policies/tiles/). Fonts are Manrope and Space Grotesk via Fontsource. Icons by Lucide. Forecast inputs are adapted from Open-Meteo under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party licenses apply to their respective assets and data.

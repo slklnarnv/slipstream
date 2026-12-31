@@ -5,13 +5,15 @@ export function bearing(a, b) {
 export function exposure(speed, from, heading) {
   return speed * Math.cos((from - heading) * rad)
 }
+const calendar = new Map()
 export function dateKey(ts, zone) {
-  return new Intl.DateTimeFormat('en-CA', {
+  if (!calendar.has(zone)) calendar.set(zone,new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     timeZone: zone,
-  }).format(ts)
+  }))
+  return calendar.get(zone).format(ts)
 }
 export function choices(data, pace, now = Date.now()) {
   const { weather, samples, distance } = data
@@ -83,4 +85,14 @@ export function gpx(data) {
     data.points.map(([lat, lon]) => '<trkpt lat="' + lat + '" lon="' + lon + '"/>').join('') +
     '</trkseg></trk></gpx>'
   )
+}
+
+// Hard limits precede ranking. Never silently relax a rider's constraints.
+export function matches(row, {rain = 100, gust = Infinity, daylight = false} = {}) {
+  return Number.isFinite(row.rain) && row.rain <= rain &&
+    Number.isFinite(row.gust) && row.gust <= gust && (!daylight || row.dark === false)
+}
+export function pick(rows, limits) {
+  const eligible = rows.filter(row => matches(row, limits))
+  return eligible.length ? best(eligible) : null
 }

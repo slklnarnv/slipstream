@@ -1057,3 +1057,25 @@ dialog::backdrop {
     height: 100px;
   }
 }
+
+.limits {display:grid;grid-template-columns:1fr 1.22fr 1fr;gap:7px;margin:4px 0 14px}
+.limits label {display:block;min-width:0;font-size:12px;font-weight:700}
+.limits select {display:block;width:100%;margin-top:4px;padding:7px 2px;border:1px solid #cdd9ed;border-radius:8px;background:white;color:#16376e;font:600 12px Manrope}
+.bar.excluded:not(.selected) span {background:#d5dae2}
+.bar.excluded {color:#687383;text-decoration:line-through}
+.limitNote {font-size:13px;color:#8c4400;background:#fff2d9;padding:9px;border-radius:9px;margin-bottom:9px}
+#timeline .limitNote {margin:6px 0 0}
+
+#baseline {background:#edf4ff;color:#233f68;border-radius:12px;font-size:13px;line-height:1.5;padding:10px 14px;margin:0 0 12px}
+#baseline b {font-size:14px}
+#inspectTown {display:block;background:none;padding:3px 0 0;height:auto;color:#174cc7;font-size:13px}
+
+@media (max-width: 720px) {
+  header #arrive {margin-left:12px;padding:8px 10px;font-size:13px}
+}
+@media (max-width: 380px) {
+  header {padding:0 9px}
+  header .brand svg {display:none}
+  header #arrive {margin-left:8px;padding:8px;font-size:12px}
+  header nav {gap:0}
+}

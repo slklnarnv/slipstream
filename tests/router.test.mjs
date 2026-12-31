@@ -64,7 +64,7 @@ test('rate limit retries stop after three attempts', async () => {
 test('temporary failure recovers and session header is reused across streamable HTTP', async (t) => {
   let calls = 0
   t.mock.method(globalThis, 'fetch', async (url, init) => {
-    const { method } = JSON.parse(init.body)
+    const { method, id } = JSON.parse(init.body)
     assert.equal(url, 'https://agentic.tryproduck.com/mcp')
     if (method === 'initialize')
       return Response.json({ result: {} }, { headers: { 'mcp-session-id': 'test' } })
@@ -72,7 +72,7 @@ test('temporary failure recovers and session header is reused across streamable 
     if (method === 'notifications/initialized') return new Response(null, { status: 202 })
     if (++calls === 1) return new Response(null, { status: 503 })
     const result = { content: [{ text: JSON.stringify({ result: ['a', 'b', 'c'] }) }] }
-    return new Response('event: message\ndata: ' + JSON.stringify({ result }) + '\n\n', {
+    return new Response('event: message\ndata: ' + JSON.stringify({ id, result }) + '\n\n', {
       headers: { 'Content-Type': 'text/event-stream' },
     })
   })

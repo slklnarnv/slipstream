@@ -16,7 +16,7 @@ for (const [from, to, zone] of [
   assert.equal(response.status, 200, data.error)
   assert.equal(data.weather.length, 13)
   assert.equal(data.weather[0].timezone, zone)
-  assert.equal(data.trace[0].name, 'search')
+  assert(['search','cache'].includes(data.trace[0].name))
   assert.equal(data.trace.at(-1).name, 'execute')
   assert(data.trace.every((r) => r.ok))
   assert.equal(new Set(data.trace.map((r) => r.route).filter(Boolean)).size, 3)

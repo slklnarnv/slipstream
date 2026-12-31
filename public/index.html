@@ -6,6 +6,7 @@
     <title>Slipstream · Cycling weather planner</title>
     <link rel="stylesheet" href="/leaflet.css" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/arrival.css" />
     <script src="/leaflet.js"></script>
     <script src="/icons.js"></script>
     <script type="module" src="/app.mjs"></script>
@@ -17,7 +18,7 @@
           <path fill="#244fed" d="M0 28 14 4h8L8 28zm11 0L25 4h8L19 28zm11 0L36 4h6L28 28z" /></svg
         >Slipstream
       </div>
-      <span class="tag">Ride planner</span>
+      <button type="button" id="arrive" disabled>Arrive by</button>
       <nav>
         <button id="saved" aria-label="Saved rides"><i data-lucide="bookmark"></i><span>Saved rides</span></button
         ><button id="runs">
@@ -75,7 +76,12 @@
             value="22"
             aria-label="Average speed in kilometres per hour"
           />
-          <button class="primary" id="go">Find best time <i data-lucide="arrow-right"></i></button>
+          <div class="limits">
+            <label>Peak rain<select id="rain"><option value="100">Any</option><option value="80">≤ 80%</option><option value="60">≤ 60%</option><option value="40">≤ 40%</option><option value="20">≤ 20%</option></select></label>
+            <label>Gusts<select id="gust"><option value="">Any</option><option value="40">≤ 40 km/h</option><option value="30">≤ 30 km/h</option><option value="20">≤ 20 km/h</option></select></label>
+            <label>Light<select id="light"><option value="">Any</option><option value="day">Daylight</option></select></label>
+          </div>
+          <button class="primary" id="go">Plan route <i data-lucide="arrow-right"></i></button>
           <div id="error" role="alert"></div>
         </form>
         <div id="result" aria-live="polite"></div>

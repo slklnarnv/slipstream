@@ -1,71 +1,107 @@
 1
-00:00:00,000 --> 00:00:04,113
-When should I leave for Utrecht? The weather changes over 43 km.
+00:00:00,000 --> 00:00:03,300
+I'm cycling from Amsterdam to Utrecht.
 
 2
-00:00:04,113 --> 00:00:08,380
-Choose a date. Each bar scores one departure hour along the whole ride.
+00:00:03,350 --> 00:00:05,400
+I need to get there by two.
 
 3
-00:00:08,380 --> 00:00:15,380
-An Amsterdam departure snapshot picks 16:00. Nine of 13 checkpoints match dark hours. At 14:00 all 13 match daylight.
+00:00:05,550 --> 00:00:09,100
+Can I leave at noon? Let’s try it in Slipstream.
 
 4
-00:00:15,380 --> 00:00:21,380
-Amsterdam across time also picks 14:00. Peak rain chance is 73% there and 88% along the route.
+00:00:10,100 --> 00:00:14,700
+At 22 km/h, I make it with two minutes to spare.
 
 5
-00:00:21,380 --> 00:00:27,443
-At 22 km/h the best start is 14:00. What if I ride more slowly?
+00:00:15,000 --> 00:00:20,300
+But I don’t want a rain chance above 80% anywhere along the ride.
 
 6
-00:00:27,443 --> 00:00:32,564
-At 12 km/h, leave at noon. The same route now takes 3 hours 36 minutes.
+00:00:20,400 --> 00:00:24,800
+Now noon is out. Look at the last few kilometers.
 
 7
-00:00:32,564 --> 00:00:37,923
-A 17:00 start gets a tailwind, but darkness and gusts drag the score down.
+00:00:25,000 --> 00:00:29,600
+The forecast jumps to 83% just before I get there.
 
 8
-00:00:37,923 --> 00:00:43,739
-Follow 13 checkpoints. Each uses the forecast closest to your arrival time.
+00:00:30,000 --> 00:00:35,300
+So eleven works. But what if I only manage 16 km/h?
 
 9
-00:00:43,739 --> 00:00:50,855
-Wind direction is compared with the road ahead. Orange means a headwind.
+00:00:35,400 --> 00:00:39,100
+Slipstream checks every whole speed from 16 to 22.
 
 10
-00:00:50,855 --> 00:00:56,196
-Produck MCP search finds the routes. Execute makes the API calls.
+00:00:39,200 --> 00:00:41,000
+Now it says ten.
 
 11
-00:00:56,196 --> 00:01:01,396
-Two town lookups feed GraphHopper. Its path determines where we request weather.
+00:00:41,100 --> 00:00:44,600
+Here’s why. Same eleven o’clock start.
 
 12
-00:01:01,396 --> 00:01:11,312
-Now try Bengaluru to Devanahalli. Same workflow, different roads and time zone.
+00:00:44,700 --> 00:00:47,100
+At 22, I beat the rain limit.
 
 13
-00:01:11,312 --> 00:01:16,135
-07:00 in India looks best. Notice the 21°C average along the ride.
+00:00:47,300 --> 00:00:52,000
+At 16, I hit that same patch of rain right at the finish.
 
 14
-00:01:16,135 --> 00:01:21,444
-At 13:00 the same ride averages 29°C. Starting earlier avoids the heat.
+00:00:52,200 --> 00:00:54,400
+And look at those gusts.
 
 15
-00:01:21,444 --> 00:01:27,474
-Identical town inputs stop before any Produck calls. The last good ride stays usable.
+00:00:54,600 --> 00:00:58,500
+If 40 is my limit, I’m finding another way there.
 
 16
-00:01:27,474 --> 00:01:36,958
-Export the full track to GPX or save the route on this device.
+00:00:59,000 --> 00:01:03,200
+This is a recorded forecast. Here’s where the numbers came from.
 
 17
-00:01:36,958 --> 00:01:42,858
-Plan on desktop or mobile. Powered by Produck MCP, GraphHopper and Open-Meteo.
+00:01:04,000 --> 00:01:07,900
+Produck found the services, looked up both towns,
 
 18
-00:01:43,000 --> 00:01:52,000
-Open docs/replay.html offline. Both full days give the same top hour with town and route forecasts at each tested speed.
+00:01:08,000 --> 00:01:11,900
+routed the bike trip, and fetched weather at 13 checkpoints.
+
+19
+00:01:13,000 --> 00:01:16,600
+Now let’s run the same route with a fresh forecast.
+
+20
+00:01:16,600 --> 00:01:18,400
+Here’s the live activity.
+
+21
+00:01:18,400 --> 00:01:22,600
+One search, four calls. All five worked on the first try.
+
+22
+00:01:23,700 --> 00:01:28,100
+As I move along the route, I can see the wind I’ll be riding into.
+
+23
+00:01:28,200 --> 00:01:30,700
+The gusts have dropped since this morning.
+
+24
+00:01:30,700 --> 00:01:33,400
+But with the same pace range and rain limit,
+
+25
+00:01:33,400 --> 00:01:36,000
+ten is still the latest start.
+
+26
+00:01:36,400 --> 00:01:39,000
+You can replay this ride offline.
+
+27
+00:01:39,100 --> 00:01:42,900
+Try your own limits and see when you’d leave.

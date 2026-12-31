@@ -1,0 +1,80 @@
+#arrive{background:#1649da;color:white;padding:10px 16px;border:0;border-radius:9px;font-weight:700;white-space:nowrap;cursor:pointer}
+#arrive:disabled{opacity:.6}
+dialog.arrivalBoard{font:500 15px/1.45 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#102346;padding:24px;border:0;border-radius:20px;width:min(1140px,96vw);max-width:none;max-height:96dvh;overflow:auto;box-sizing:border-box;background:#fff;box-shadow:0 16px 80px #142b5426;margin:auto}
+.arrivalBoard::backdrop{background:#0c224994;backdrop-filter:blur(4px)}
+.arrivalBoard *{box-sizing:border-box}
+.arrivalBoard :is(button,select){cursor:pointer;font:inherit;font-weight:650;display:block;color:inherit;background:white;padding:7px 10px;border:1px solid #cbd8e8;border-radius:8px;height:auto;min-height:0;width:auto;white-space:normal}
+.arrivalBoard :is(button,input,select,summary):focus-visible,#arrive:focus-visible{outline:3px solid #e47c13;outline-offset:2px}
+.abHead,.abEnds,.abStrip{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#abTitle{font-size:25px;line-height:1.2;letter-spacing:-.75px;overflow-wrap:anywhere}
+#abMeta,.abEnds,#abCount,#abNote,.arrivalBoard details{font-size:13px;color:#475f7e}
+#abClose{flex-shrink:0}
+.abFields{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:18px 0}
+.abFields label{font-size:13px;font-weight:650;min-width:0}
+.abFields select{width:100%;font-size:15px;margin-top:4px;padding:9px 6px}
+#abBy{background:#eff5ff;color:#1647c8}
+.abSummary{display:grid;grid-template-columns:28% 1fr;border-radius:16px;overflow:hidden;background:#eff5fd}
+#abPick{background:#102951;color:white;padding:24px;display:flex;flex-direction:column;justify-content:center}
+#abPick>span{color:#99f5db;font-size:18px;font-weight:650}
+#abPick>strong{font:740 clamp(44px,5vw,74px)/1.1 'Space Grotesk',system-ui;letter-spacing:-3px;margin:4px 0 12px;overflow-wrap:anywhere}
+#abPick>strong.empty{font-size:38px;letter-spacing:-1px}
+#abPick p{margin:12px 0 0;color:#dbe8ff}
+#abPick em{display:block;color:#ffce91;font-style:normal;margin-top:9px;font-weight:700}
+.abRoute{display:grid;grid-template-columns:32% minmax(0,1fr);align-items:center}
+#abTrack{text-align:center;font-size:13px;color:#4a627e}
+#abTrack svg{display:block;width:100%;height:220px}
+#abDot{transition:transform .28s ease-out}
+.abRead{padding:20px 22px 20px 0}
+.abPace{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#abTrial{font-size:13px;padding:6px 7px;border-color:#abbee2}
+#abTrial:disabled{opacity:1;background:transparent;cursor:default;border-color:transparent}
+#abCurrent{font-size:19px;letter-spacing:-.55px}
+#abWhy{min-height:46px;margin:5px 0 8px}
+#abProbe{font-size:14px;font-weight:700;color:#153f9a}
+#abTape{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin-top:10px}
+#abTape button{height:58px;padding:0;border:0;background:linear-gradient(to top,#4876ed var(--height),#dbe7fc var(--height));border-radius:4px}
+#abTape button.over{background:linear-gradient(to top,#cc510e var(--height),#fae2d4 var(--height))}
+#abTape button.active{outline:2px solid #102951;outline-offset:1px}
+#abTape button:focus-visible{outline:3px solid #a43609}
+#abIndex{display:block;width:100%;accent-color:#1649da;margin:10px 0 4px;cursor:pointer}
+.abStrip{margin:18px 0 10px}
+#abHours{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+#abHours button{background:#e0f5ee;border:1px solid transparent;color:#085b48;padding:6px 0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#abHours small{display:block;font-size:12px;color:inherit;font-weight:500}
+#abHours .latest{background:#06735a;color:white}
+#abHours .miss{background:#f0f3f8;color:#53657f}
+#abHours button[aria-pressed=true]{outline:2px solid #1b52e4;outline-offset:1px}
+#abHours button:hover,#abHours button:focus-visible{border-color:#1544ca;box-shadow:inset 0 0 0 2px white}
+#abNote{margin:14px 0 5px}
+.arrivalBoard details{margin:0}
+.arrivalBoard summary{cursor:pointer;font-weight:700}
+@media(max-width:900px){
+ .abFields{grid-template-columns:repeat(3,1fr)}
+ .abSummary{grid-template-columns:1fr}
+ #abPick{padding:15px 20px;display:grid;grid-template-columns:auto 1fr;column-gap:14px;justify-items:start;align-items:center}
+ #abPick>strong{grid-column:1;grid-row:2/4;font-size:42px;margin:0}
+ #abPick b,#abPick p,#abPick em{grid-column:2;margin:0}
+ #abHours{grid-template-columns:repeat(6,1fr)}
+}
+@media(max-width:590px){
+ dialog.arrivalBoard{padding:14px;border-radius:13px}
+ #abTitle{font-size:19px}
+ #abClose{padding:5px;font-size:13px}
+ .abFields{gap:6px;margin:12px 0}
+ .abFields select{font-size:13px;padding:8px 1px}
+ #abPick{display:block;padding:13px}
+ #abPick>strong{display:inline-block;font-size:32px;margin:0 0 0 8px;letter-spacing:-1px}
+ #abPick b{display:block}
+ .abRoute{display:block;position:relative}
+ #abTrack{position:absolute;width:68px;right:4px;top:6px}
+ #abTrack svg{height:86px}
+ #abTrack small{display:none}
+ .abRead{padding:12px}
+ .abPace{margin-right:75px}
+ #abCurrent{font-size:14px}
+ #abWhy{display:block;width:calc(100% - 75px);font-size:14px}
+ #abProbe,.abEnds,#abCount{font-size:12px}
+ .abStrip{font-size:14px}
+ #abHours{grid-template-columns:repeat(4,1fr)}
+}
+@media(prefers-reduced-motion:reduce){#abDot{transition:none}}

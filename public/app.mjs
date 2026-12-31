@@ -1,4 +1,5 @@
-import { choices, best, gpx } from './ride.mjs'
+import { choices, gpx, matches, pick } from './ride.mjs'
+import { openArrival } from './arrival.mjs'
 const $ = (id) => document.getElementById(id)
 const icon = (name) => '<i data-lucide="' + name + '"></i>'
 const icons = () => lucide.createIcons()
@@ -39,6 +40,7 @@ tiles.on('loading', () => {
 const layers = L.layerGroup().addTo(map)
 let ride,
   slots = [],
+  townSlots = [],
   selected,
   day,
   trace = [],
@@ -263,19 +265,42 @@ const scene = `<svg class="scene" viewBox="0 0 350 145" aria-hidden="true">
 <path d="M5-21 11-8 23-5" stroke-width="5"/><circle cx="16" cy="-27" r="6" fill="#142943"/>
 <path d="M8-29q4-11 16-1Z" fill="#fff" stroke="#fff"/><path d="M-14-14-6-8" stroke="#ffcd44" stroke-width="5"/>
 </g></svg>`
+const limits = () => ({
+  rain: +$('rain').value, gust: +$('gust').value || Infinity, daylight: !!$('light').value,
+})
+$('arrive').onclick=()=>{
+  if(!ride||busy)return
+  stopPreview()
+  openArrival({data:ride,day,now:Date.now(),title:ride.a.name+' → '+ride.b.name,pace:pace(),limits:limits()})
+}
+function chooseDay() {
+  const rows = slots.filter(r => r.date === day)
+  return pick(rows, limits()) || rows.find(r => r.start === selected?.start) || rows[0] // preview only if nothing qualifies
+}
+for (const id of ['rain','gust','light']) $(id).onchange = () => recalc()
 function render(scroll = false) {
   const rows = slots.filter((s) => s.date === day)
-  const top = best(rows),
+  const top = pick(rows, limits()),
+    outside = !matches(selected, limits()),
     s = selected,
     isBest = s === top
-  const dates = [...new Set(slots.map((v) => v.date))].slice(0, 3)
+  const dates = [...new Set(slots.map((v) => v.date))]
   const region = ride.weather[0].timezone
+  const starts = new Set(rows.map(r => r.start))
+  const town = pick(townSlots.filter(r => starts.has(r.start)), limits())
+  const actual = town && rows.find(r => r.start === town.start)
+  const comparison = '<div id="baseline"><b>Town ' + (town ? time(town.start) : 'no match') +
+    ' · Route ' + (top ? time(top.start) : 'no match') + '</b>' +
+    (town ? '<br>At ' + time(town.start) + ', peak rain is ' + town.rain + '% in town and ' +
+      actual.rain + '% along the route.' : ' No town-only hour meets your limits.') +
+    (town && town.start !== top?.start ? '<button id="inspectTown">Inspect ' + time(town.start) + '</button>' : '') +
+    '</div>'
 
   const stats = [
     ['wind', wind(s.head), s.head >= 0 ? 'Avg. headwind' : 'Avg. tailwind'],
     ['cloud-rain', s.rain + '%', 'Peak rain chance'],
     ['thermometer', Math.round(s.temp) + '°C', 'Avg. temperature'],
-    ['wind-arrow-down', wind(s.gust), 'Peak gusts'],
+    ['wind-arrow-down', s.gust.toFixed(1) + ' km/h', 'Peak gusts'],
   ]
   const warn = [
     s.dark ? 'Some checkpoints match dark hours' : '',
@@ -288,9 +313,9 @@ function render(scroll = false) {
     ? warn.join('. ') + '.'
     : s.head > 2
       ? 'Expect a headwind of ' + wind(s.head) + ' on average.'
-      : 'Lowest combined weather penalty on this date.'
-  const delta = Math.round(top.score) - Math.round(s.score)
-  const benefit =
+      : 'Lowest weather penalty within your limits.'
+  const delta = top ? Math.round(top.score) - Math.round(s.score) : 0
+  const benefit = !top ? '' :
     s.dark && !top.dark
       ? 'All checkpoints match daylight hours.'
       : s.temp - top.temp > 3
@@ -298,11 +323,17 @@ function render(scroll = false) {
         : top.temp - s.temp > 3 && s.temp < 9
           ? 'Average ' + Math.round(top.temp - s.temp) + '°C warmer.'
           : s.gust - top.gust >= 4
-            ? 'Peak gusts drop to ' + wind(top.gust) + '.'
+            ? 'Peak gusts drop to ' + top.gust.toFixed(1) + ' km/h.'
             : s.rain - top.rain >= 10
               ? 'Peak rain chance drops to ' + top.rain + '%.'
               : ''
-  const reason = isBest
+  const reason = outside
+    ? 'Outside limits · ' + [
+      s.rain > limits().rain && 'rain ' + s.rain + '%',
+      s.gust > limits().gust && 'gusts ' + s.gust.toFixed(1) + ' km/h',
+      s.dark && limits().daylight && 'dark checkpoints',
+    ].filter(Boolean).join(', ') + '. ' + (warn.length ? risk : '')
+    : isBest
     ? risk +
       ' Toughest point at ' +
       km((ride.distance * index) / 12) +
@@ -314,13 +345,13 @@ function render(scroll = false) {
         : 'Similar score to ' + time(top.start) + '. ') +
       ([benefit, warn.length ? 'At ' + time(s.start) + ' · ' + warn.join('. ') + '.' : '']
         .filter(Boolean)
-        .join(' ') || 'Peak gusts of ' + wind(s.gust) + '.')
+        .join(' ') || 'Peak gusts of ' + s.gust.toFixed(1) + ' km/h.')
   $('result').innerHTML =
     '<div class="rec">' +
     scene +
     '<div class="badge">' +
     icon(isBest ? 'sparkles' : 'clock') +
-    (isBest ? 'Best departure' : 'Selected departure') +
+    (isBest ? (warn.length ? 'Top score · Caution' : 'Top match') : 'Inspecting hour') +
     '</div><div class="time">' +
     time(s.start) +
     '</div><div class="arrival">' +
@@ -329,7 +360,7 @@ function render(scroll = false) {
     time(s.end) +
     (date(s.start) !== date(s.end) ? ' +1' : '') +
     '</div>' +
-    (isBest ? '' : '<button class="jump" id="jump">Best · ' + time(top.start) + '</button>') +
+    (isBest || !top ? '' : '<button class="jump" id="jump">Top · ' + time(top.start) + '</button>') +
     '</div><div class="metrics">' +
     stats
       .map(
@@ -345,7 +376,7 @@ function render(scroll = false) {
       .join('') +
     '</div><p class="why">' +
     reason +
-    '</p><div class="actions"><button id="save">' +
+    '</p>' + comparison + '<div class="actions"><button id="save">' +
     icon('bookmark') +
     'Save ride</button><button id="gpx">' +
     icon('download') +
@@ -357,10 +388,16 @@ function render(scroll = false) {
       render(true)
       if (keyboard) document.querySelector('.bar.selected').focus()
     }
+  if ($('inspectTown')) $('inspectTown').onclick = () => {
+    selected = actual
+    render(true)
+    document.querySelector('.bar.selected')?.focus({preventScroll:true})
+  }
   $('save').onclick = save
   $('gpx').onclick = download
   savedState()
   $('timeline').innerHTML =
+    (top ? '' : '<div role="status" class="limitNote">No match on this date. Loosen a limit or change dates. Hours are for inspection only.</div>') +
     '<div class="row"><h2>Departure window</h2><select aria-label="Ride date" class="date" id="date">' +
     dates
       .map(
@@ -376,25 +413,25 @@ function render(scroll = false) {
       .join('') +
     '</select></div><div class="quick"><b>' +
     time(s.start) +
-    (isBest ? ' · Best hour' : ' · Selected') +
+    (isBest ? ' · Top match' : outside ? ' · Outside limits' : ' · Selected') +
     '</b><span>' +
     s.rain +
     '% rain · ' +
     Math.round(s.temp) +
     '°C · ' +
-    wind(s.gust) +
+    s.gust.toFixed(1) + ' km/h' +
     ' gusts</span></div><div class="bars">' +
     rows
       .map(
         (r, i) =>
           '<button aria-label="' +
           time(r.start) +
-          (r === top ? ' · Best hour' : '') +
+          (r === top ? ' · Top match' : matches(r,limits()) ? '' : ' · Outside limits') +
           ' · ' +
           Math.round(r.score) +
           ' out of 100" class="bar ' +
           (r === s ? 'selected ' : '') +
-          (r === top ? 'best' : '') +
+          (r === top ? 'best' : matches(r,limits()) ? '' : 'excluded') +
           '" aria-pressed="' +
           (r === s) +
           '" title="' +
@@ -430,7 +467,7 @@ function render(scroll = false) {
   $('date').onchange = (e) => {
     const focused = document.activeElement === e.target
     day = e.target.value
-    selected = best(slots.filter((s) => s.date === day))
+    selected = chooseDay()
     render(true)
     if (focused) $('date').focus({ preventScroll: true })
   }
@@ -458,7 +495,10 @@ function recalc(reset = false) {
   $('speed').textContent = pace() + ' km/h'
   if (!ride) return
   ride.speed = pace()
-  slots = choices(ride, pace())
+  const now = Date.now()
+  slots = choices(ride, pace(), now)
+  townSlots = choices({...ride, weather:ride.weather.map(()=>ride.weather[0])}, pace(), now)
+  $('arrive').disabled=!slots.length
   if (!slots.length) {
     $('error').textContent = 'No complete hours left. Refresh the forecast.'
     stopPreview()
@@ -469,16 +509,18 @@ function recalc(reset = false) {
     return
   }
   const dates = [...new Set(slots.map((s) => s.date))]
-  const first = dates.find((d) => slots.filter((s) => s.date === d).length >= 10) || dates[0]
+  const eligible = slots.filter(s => matches(s, limits()))
+  const first = dates.find(d => eligible.filter(s => s.date === d).length >= 10) ||
+    eligible[0]?.date || dates[0]
   if (reset || !dates.includes(day)) day = first
-  selected = best(slots.filter((s) => s.date === day))
+  selected = chooseDay()
   render(true)
 }
 $('pace').oninput = () => recalc()
 function help() {
   modal(
     'How the ride score works',
-    `<p>We sample 13 points along the cycling route. For each departure, your speed gives an arrival time at each point. We match the nearest forecast hour and project the wind onto your direction of travel.</p><h3>Higher bars mean better conditions</h3><p>The score starts at 100. We subtract 0.38 per rain probability point, 1.35 per km/h of headwind, 0.55 per km/h of gust above 24, 1.2 per degree outside 9–26°C and 38 for darkness. We combine the average penalty (80%) with the worst checkpoint (20%).</p><p>Green marks the best hour on the selected date. The first view favors a date with at least ten remaining choices. All times use the departure town’s time zone.</p><p>Map arrows show wind direction and speed. Segments show headwind or tailwind above 5 km/h. Blue includes light and crosswind. Click the route for details.</p><p>Planning estimate only. Check local warnings and road access before riding. Town centers are approximate, speed is constant and breaks are excluded.</p>`,
+    `<p>Town uses only the start location’s forecast over the same times and headings. Route uses each checkpoint’s local forecast. Both use the same complete starts and limits.</p><p>We sample 13 points along the cycling route. For each departure, your speed gives an arrival time at each point. We match the nearest forecast hour and project the wind onto your direction of travel.</p><h3>Higher bars mean better conditions</h3><p>The score starts at 100. We subtract 0.38 per rain probability point, 1.35 per km/h of headwind, 0.55 per km/h of gust above 24, 1.2 per degree outside 9–26°C and 38 for darkness. We combine the average penalty (80%) with the worst checkpoint (20%).</p><p>Green marks the highest score within your limits. Crossed-out hours exceed a limit. Peak rain is the largest single checkpoint probability. Daylight applies at sampled hours only. The first view favors a date with at least ten remaining choices. All times use the departure town’s time zone.</p><p>Map arrows show wind direction and speed. Segments show headwind or tailwind above 5 km/h. Blue includes light and crosswind. Click the route for details.</p><p>Planning estimate only. Check local warnings and road access before riding. Town centers are approximate, speed is constant and breaks are excluded.</p>`,
   )
 }
 $('help').onclick = help
@@ -515,7 +557,7 @@ function save() {
     localStorage.setItem('slip-rides', JSON.stringify(next))
     savedState()
     icons()
-    toast(yes ? 'Removed from saved rides' : 'Route and speed saved on this device')
+    toast(yes ? 'Removed from saved rides' : 'Route and speed saved. Limits stay with this session.')
   } catch {
     toast('Storage unavailable')
   }
@@ -624,6 +666,10 @@ let busy = false,
   slow
 async function load() {
   if (busy) return
+  if ($('from').value.trim().toLowerCase() === $('to').value.trim().toLowerCase()) {
+    $('error').textContent = 'Choose two different towns.' + (ride ? ' Previous route still shown.' : '')
+    return
+  }
   busy = true
   stopPreview()
   trace = []
@@ -642,7 +688,7 @@ async function load() {
   $('error').textContent = ''
   $('loading').hidden = false
   $('speed').textContent = pace() + ' km/h'
-  document.querySelectorAll('form button,form input,#saved').forEach((x) => (x.disabled = true))
+  document.querySelectorAll('form button,form input,form select,#saved,#arrive').forEach((x) => (x.disabled = true))
   $('status').textContent = 'Connecting'
   $('runs').classList.remove('ok')
   try {
@@ -685,11 +731,12 @@ async function load() {
     $('timeline').inert = false
     $('map').classList.remove('fetching')
     $('loading').hidden = true
-    document.querySelectorAll('form button,form input,#saved').forEach((x) => (x.disabled = false))
+    document.querySelectorAll('form button,form input,form select,#saved').forEach((x) => (x.disabled = false))
+    $('arrive').disabled=!ride
   }
 }
 $('planner').oninput = (e) => {
-  if (e.target !== $('pace') && ride)
+  if (['from','to'].includes(e.target.id) && ride)
     $('error').textContent = 'Showing ' + ride.a.name + ' → ' + ride.b.name + ' until you update.'
 }
 $('planner').onsubmit = (e) => {

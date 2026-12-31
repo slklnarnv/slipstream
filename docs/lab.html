@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-HASHHERE'">
+<title>Slipstream • Ride replay</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.4 system-ui;margin:0;background:#eef3fb;color:#11233f;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1240px,95%);margin:auto}header{background:white;border-bottom:1px solid #dce4ef}
+header>div,.row,.tabs,.limits,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{padding:13px 0}header strong{font-size:24px;letter-spacing:-1.5px;font-style:italic}em{font-style:normal;color:#2954ed}
+small,footer,.muted{color:#506580;font-size:13px}header small,.flag{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:750}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1.4px}h2{font-size:19px;letter-spacing:-.55px}
+main>.row{margin:17px 0}.panel,.limits{background:#fff;border-radius:18px;padding:18px 22px;border:1px solid #dce4f2}
+.limits{gap:18px;padding:14px 21px}.limits label{display:grid;gap:5px;font-size:13px;font-weight:650;flex:1;min-width:124px}.limits label:nth-child(2){flex:1.65}
+button,select{font:inherit;font-weight:600;cursor:pointer;border:1px solid #c6d3e9;border-radius:9px;background:white;color:inherit;padding:8px}
+input{width:100%;accent-color:#234ee5}button:hover,select:hover{border-color:#2852e6;background:#edf2ff;color:#173ca8}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #eb8c00;outline-offset:2px}
+#rain{color:#1848d8;background:#edf3ff}.limits button{align-self:end;border:none;color:#2047c9}
+.grid{display:grid;grid-template-columns:1fr 1.55fr;gap:15px;margin:15px 0}.grid>*{min-width:0}
+.hero{position:relative;overflow:hidden;color:white;background:linear-gradient(120deg,#102349,#16377b);border:none}.hero:before{content:"";background:repeating-linear-gradient(115deg,#719aff29 0 14px,transparent 14px 23px);position:absolute;width:155px;height:112px;right:-28px;top:-18px;transform:skew(-6deg)}
+.hero .flag{color:#8aefdb}.hero .time{font-size:42px;letter-spacing:-2px;font-weight:700;line-height:1.16;margin:5px 0}
+.hero p{color:#dee8ff;margin-top:8px}.hero hr{border:none;border-top:1px solid #ffffff40;margin:12px 0}
+.hero b{color:#fff}.hero button{color:white;background:#ffffff13;border-color:#ffffff55;text-align:left;flex:1;min-width:122px}.hero button:hover{background:#3052a5}
+#conditions{margin:12px 0 6px;display:flex;gap:18px;flex-wrap:wrap}#conditions b{display:block;font-size:22px;letter-spacing:-1px}
+#profile{display:flex;align-items:end;justify-content:space-between;gap:4px;height:124px}
+#profile div{display:grid;justify-items:center;gap:3px;font-size:12px;flex:1}#profile i{display:block;background:#3b66ef;width:70%;border-radius:5px 5px 0 0}
+#profile .hot i{background:#dc640d}.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;margin:10px 0 9px}
+.hours button{padding:4px 0;display:flex;flex-direction:column;align-items:center;font-size:13px;border-color:transparent;gap:3px}
+.hours i{display:flex;align-items:end;height:40px;width:78%}.hours i:before{content:"";width:100%;background:#7898fc;height:var(--h);border-radius:4px}
+.hours .miss i:before{background:repeating-linear-gradient(-45deg,#c0ccdd 0 3px,#e3e9f3 3px 6px)}.hours .win i:before{background:#00866b}
+.hours [aria-pressed=true]{border-color:#2452ed;background:#ebf1ff;color:#1741c3}.hours .win{color:#006c53;background:#d4f7ee}
+#warning{color:#994010;font-weight:600;font-size:14px}details,footer{margin:13px 0}summary{cursor:pointer;font-weight:650}details p{margin:10px 0}
+#track{width:100%;max-height:280px;background:#edf4ff;border-radius:12px}.hint{font-size:13px;color:#455e80}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.hours{grid-template-columns:repeat(12,minmax(0,1fr))}.limits{gap:10px}.limits label:nth-child(2){flex:1}}
+@media(max-width:600px){header small{font-size:9px}.panel,.limits{padding:14px}.hours{grid-template-columns:repeat(6,minmax(0,1fr))}.limits label{min-width:40%}.limits label:nth-child(2){min-width:45%}#profile div{font-size:10px}#profile div:nth-child(even) small{visibility:hidden}#profile small{font-size:9px}#profile{gap:1px}#conditions{gap:10px}#conditions b{font-size:18px}.hero .time{font-size:35px}#profile div{min-width:0}#profile div small{font-size:0}#profile div:nth-child(4n+1) small{font-size:10px}}
+#compare{margin-bottom:14px}#compare .flex{margin-top:9px;gap:6px}#compare .flex>div{flex:1;min-width:198px;background:#eff5ff;padding:10px;border-radius:9px}#compare b{display:block}#calls{white-space:pre-line;overflow-wrap:anywhere;font:14px/1.9 monospace}#export{margin:10px auto}
+#evidence{border:0;border-radius:18px;width:min(630px,94vw);padding:25px;color:#102346}
+#evidence::backdrop{background:#0c224996;backdrop-filter:blur(4px)}
+#eRoute{font-size:22px;font-weight:700;margin:16px 0 2px}
+#eSteps{margin:12px 0}
+#eSteps>div{padding:13px 0;border-bottom:1px solid #dce4f2}
+#eSteps i{font:650 14px monospace;color:#174ac8;display:inline-block;width:76px}
+#eSteps span{color:#086a58;font-size:14px}
+#eSteps small{display:block;overflow-wrap:anywhere}
+@media(max-width:600px){header>div{gap:7px}header small{display:none}header strong{font-size:18px}header button{font-size:12px}header .flex{gap:5px}#arrive{padding:8px}#route{max-width:100%}}
+ARRIVALCSS
+</style>
+<header><div><strong><em>///</em> Slipstream</strong><small>Offline replay · Recorded forecast</small><div class="flex"><button id="source">Produck MCP</button><button id="arrive">Arrive by</button></div></div></header>
+<dialog id="evidence" aria-labelledby="eTitle">
+<div class="row"><h2 id="eTitle">Produck MCP</h2><button id="eClose">Close ×</button></div>
+<p id="eRoute"></p><small id="eDate"></small><div id="eSteps"></div>
+<small>Recorded app observations. Pace and limit changes use the saved forecast locally.</small></dialog>
+<main>
+<div class="row"><div><h1 id="title"></h1><p class="muted" id="stamp"></p></div><select aria-label="Recorded route" id="route"></select></div>
+<div class="limits">
+<label>Ride date<select id="date"></select></label>
+<label><span>Speed &nbsp; <output id="speed"></output></span><input id="pace" type="range" min="10" max="40" value="22"></label>
+<label>Peak rain chance<select id="rain"></select></label><label>Max gusts<select id="gust"></select></label><label>Light<select id="light"></select></label>
+<button id="reset">Reset</button></div>
+<div class="grid">
+<section class="panel hero" aria-live="polite" id="pick"></section>
+<section class="panel"><div class="row"><h2 id="heading"></h2><b id="score"></b></div><div id="conditions"></div><p id="warning"></p>
+<div id="profile"></div><div class="row hint"><span>Rain chance at 13 checkpoints</span><span id="peak"></span></div></section>
+</div>
+<section class="panel"><div class="row"><h2>Compare departures</h2><span id="count"></span></div>
+<div class="hours" id="hours"></div>
+<p class="hint">Select an hour to inspect it. Taller bars score higher. Green marks the top match. Stripes mark hours outside your limits.</p></section>
+<section class="panel" id="compare" hidden></section>
+<details class="panel"><summary>Route, scoring and Produck calls</summary><div id="map"></div><button id="export" hidden>Export GPX</button>
+<p>Town uses the starting forecast through time with the same bearings. Route uses local forecasts. Times assume constant speed and no breaks. Peak rain is the highest single checkpoint probability. Daylight is sampled at the nearest hour. Limits are inclusive. Only complete hours are ranked.</p>
+<p>Penalty = 0.38 per rain percentage point + 1.35 per km/h opposing wind + 0.55 per km/h gust above 24 + 1.2 per degree outside 9–26°C + 38 for darkness. Score = 100 minus 80% mean and 20% maximum penalty, floored at 0. Earliest exact tie wins.</p>
+<div id="calls"></div></details>
+<footer>Planning estimates only. Check warnings and road access before riding. Open-Meteo weather (CC BY 4.0, summarized) · GraphHopper via Produck MCP · © OpenStreetMap contributors · openstreetmap.org/copyright · creativecommons.org/licenses/by/4.0/</footer>
+</main><script>SCRIPTHERE</script></html>

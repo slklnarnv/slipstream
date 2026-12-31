@@ -16,6 +16,35 @@ export async function retry(call) {
     }
   }
 }
+// MCP can send progress notifications before the reply, or keep the stream open.
+async function readReply(res, id) {
+  if (!res.headers.get('content-type')?.includes('text/event-stream'))
+    return parseJSON(await res.text())
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let pending = ''
+  try {
+    while (true) {
+      const {value, done} = await reader.read()
+      pending += decoder.decode(value, {stream: !done})
+      if (done) pending += '\n\n'
+      if (pending.length > 4000000) throw new Issue('Router event too large.', 422)
+      const events = pending.split(/\r?\n\r?\n/)
+      pending = events.pop()
+      for (const event of events) {
+        const payload = event.split(/\r?\n/).filter(line => line.startsWith('data:'))
+          .map(line => line.slice(5).trimStart()).join('\n')
+        if (!payload) continue
+        if (!payload.startsWith('{')) continue
+        const msg = parseJSON(payload)
+        if (msg.id === id && ('result' in msg || 'error' in msg)) return msg
+      }
+      if (done) throw new Issue('Router closed before replying.', 503)
+    }
+  } finally {
+    reader.cancel().catch(() => {})
+  }
+}
 export function client(key, trace) {
   const headers = {
     'Content-Type': 'application/json',
@@ -24,13 +53,14 @@ export function client(key, trace) {
   }
   let i = 0
   async function rpc(method, params) {
+    const id = method.startsWith('notifications') ? undefined : ++i
     const res = await fetch(endpoint, {
       method: 'POST',
       redirect: 'error',
       headers,
       body: JSON.stringify({
         jsonrpc: '2.0',
-        ...(method.startsWith('notifications') ? {} : { id: ++i }),
+        id,
         method,
         params,
       }),
@@ -40,16 +70,15 @@ export function client(key, trace) {
     })
     if (res.headers.has('mcp-session-id')) headers['mcp-session-id'] = res.headers.get('mcp-session-id')
     if (!res.ok) throw statusError(res.status)
-    let t = await res.text().catch(() => {
+    if (id === undefined) {
+      await res.body?.cancel()
+      return
+    }
+    const r = await readReply(res, id).catch(e => {
+      if (e instanceof Issue) throw e
       throw new Issue('Incomplete router response.', 503)
     })
-    if (!t.trim() && method === 'notifications/initialized') return
-    if (res.headers.get('content-type')?.includes('text/event-stream'))
-      t = t
-        .split('\n')
-        .find((l) => l.startsWith('data:'))
-        ?.slice(5)
-    let r = parseJSON(t)
+    if (r.id !== undefined && r.id !== id) throw new Issue('Unexpected reply ID.', 502)
     if (r.error) {
       if ([401, 403, 429].includes(r.error.code)) throw statusError(r.error.code)
       throw new Issue('Router request failed. Please retry.')
@@ -67,7 +96,7 @@ export function client(key, trace) {
           init = rpc('initialize', {
             protocolVersion: '2025-03-26',
             capabilities: {},
-            clientInfo: { name: 'slipstream', version: '1.0' },
+            clientInfo: { name: 'slipstream', version: '1.1' },
           })
             .then(() => rpc('notifications/initialized', {}))
             .catch((e) => {
@@ -90,6 +119,8 @@ export function client(key, trace) {
           throw new Issue('Router failed during ' + label)
         }
         if (value.result?.status >= 400) throw statusError(value.result.status)
+        if (name === 'execute' && (value.result?.status !== 200 || !value.result.body))
+          throw new Issue('No usable response from ' + label, 422)
         return value.result
       })
       trace.push({ name, label, route, tries, ms: Date.now() - start, ok: true, status: v?.status })
@@ -127,7 +158,6 @@ export function client(key, trace) {
         label,
         route,
       )
-      if (v.status !== 200 || !v.body) throw new Issue('No usable response from ' + label, 422)
       return v.body
     },
   }

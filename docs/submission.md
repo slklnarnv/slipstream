@@ -1,9 +1,11 @@
-# Slipstream · When should I leave by bike?
+# Slipstream · Can I leave at noon?
 
-A cyclist with a flexible start can compare departure hours, change pace, inspect conditions along a bike route and export the track to GPX. Slipstream estimates arrival at 13 checkpoints and matches each to the nearest hourly forecast. It ranks starts by rain probability, opposing wind, gusts, temperature and daylight.
+I need to cycle from Amsterdam to Utrecht by 14:00. Noon works on paper. But the forecast near the finish breaks my rain limit. If I ride slower, even 11:00 fails.
 
-Produck MCP search discovers three API routes. Two execute calls resolve towns through Open-Meteo Geocoding. GraphHopper uses those coordinates to find a cycling route. That geometry determines the locations for a single Open-Meteo forecast request. Changing pace recalculates the ride locally. The activity panel distinguishes cache hits and retries. Incomplete hours are excluded, and a failed lookup keeps the previous ride visible.
+Slipstream works backward from a deadline. It checks every hourly departure at each whole speed in my range, matching arrival times to weather along the route. I can inspect the exact checkpoint that rules out a start. When nothing fits, I can see how far the forecast misses my limits.
 
-In the [December 30 offline replay](replay.html), the January 1 Amsterdam–Utrecht pick moves from 14:00 at 22 km/h to noon at 12 km/h. Amsterdam weather projected through time picks the same hours, but at 22 km/h the route shows a peak rain chance of 88% versus 73% in town. Across the eight date and speed comparisons, town and route agree on five top hours, including every full-day case. These are forecast estimates. Check local warnings and road access before riding.
+Produck MCP search discovers three services. Four execute calls turn two towns into coordinates, a GraphHopper cycling route and one Open-Meteo forecast covering 13 points on that route. Changing pace or limits runs locally. Credentials stay server-side. Retries are bounded, and failed requests preserve the previous ride.
 
-[112-second demo](Slipstream-demo.mp4) · [Recorded live runs](observations.json) · [Setup, scoring and attribution](../README.md)
+In the [recorded example](replay.html), open **Arrive by**, set peak rain to 80%, then set the slower pace to 16 km/h. The latest start moves from noon to 11:00 to 10:00. A gust ceiling of 40 km/h leaves no match. These are forecasts and rider preferences, not observed outcomes or safety advice.
+
+[103-second demo](Slipstream-demo.mp4) · [Live run at 01:12](validation.json) · [Earlier calls](routes.json) · [Setup and limitations](../README.md)

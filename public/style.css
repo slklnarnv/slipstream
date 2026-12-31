@@ -445,7 +445,8 @@ input[type='range'] {
   font: 700 14px Manrope;
   transform: translate(-15px, -15px);
 }
-.pin.end {
+ .pin span {max-width:min(28vw,180px);overflow:hidden;text-overflow:ellipsis}
+.pin.inward {
   flex-direction: row-reverse;
   transform: translate(calc(-100% + 15px), -15px);
   padding: 4px 4px 4px 10px;
@@ -1079,3 +1080,5 @@ dialog::backdrop {
   header #arrive {margin-left:8px;padding:8px;font-size:12px}
   header nav {gap:0}
 }
+
+#sourceNote{font-size:13px;color:#234b81;line-height:1.45;margin-top:8px}

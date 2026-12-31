@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { client, Issue } from './router.mjs'
 const port = Number(process.env.PORT || 4173)
-const key = process.env.PRODUCK_API_KEY
+const key = process.env.PRODUCK_API_KEY?.trim()
 const files = {
   '/': 'public/index.html',
   '/arrival.mjs': 'public/arrival.mjs',
@@ -45,7 +45,7 @@ const city = (s) =>
   s.split(',')[0].trim().length >= 2 &&
   !/pk_live_|[\r\n]/i.test(s)
 let ongoing = 0
-async function plan(body, trace) {
+export async function plan(body, trace) {
   if (!key) throw new Issue('Set PRODUCK_API_KEY on the server and restart.', 401)
   const { from, to } = body
   if (!city(from) || !city(to) || from.trim().toLowerCase() === to.trim().toLowerCase())

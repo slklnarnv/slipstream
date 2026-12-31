@@ -1,5 +1,6 @@
 import { choices, gpx, matches, pick } from './ride.mjs'
 import { openArrival } from './arrival.mjs'
+const hosted = document.documentElement.dataset.hosted === 'true'
 const $ = (id) => document.getElementById(id)
 const icon = (name) => '<i data-lucide="' + name + '"></i>'
 const icons = () => lucide.createIcons()
@@ -217,10 +218,11 @@ function draw() {
         '</div>',
     ).bindPopup(detail(j))
   }
-  marker(points[0], '<div class="pin"><b>A</b>' + esc(a.name) + '</div>', '', {
+  const westbound=points[0][1]>points.at(-1)[1]
+  marker(points[0], '<div class="pin'+(westbound?' inward':'')+'"><b>A</b><span>' + esc(a.name) + '</span></div>', '', {
     zIndexOffset: 1000,
   }).bindPopup(detail(0))
-  marker(points.at(-1), '<div class="pin end"><b>B</b>' + esc(b.name) + '</div>', '', {
+  marker(points.at(-1), '<div class="pin end'+(westbound?'':' inward')+'"><b>B</b><span>' + esc(b.name) + '</span></div>', '', {
     zIndexOffset: 1000,
   }).bindPopup(detail(12))
   $('summary').innerHTML = [
@@ -271,7 +273,7 @@ const limits = () => ({
 $('arrive').onclick=()=>{
   if(!ride||busy)return
   stopPreview()
-  openArrival({data:ride,day,now:Date.now(),title:ride.a.name+' → '+ride.b.name,pace:pace(),limits:limits()})
+  openArrival({data:ride,day,now:ride.sample?ride.at:Date.now(),recorded:ride.sample,title:ride.a.name+' → '+ride.b.name,pace:pace(),limits:limits()})
 }
 function chooseDay() {
   const rows = slots.filter(r => r.date === day)
@@ -495,7 +497,7 @@ function recalc(reset = false) {
   $('speed').textContent = pace() + ' km/h'
   if (!ride) return
   ride.speed = pace()
-  const now = Date.now()
+  const now = ride.sample ? ride.at : Date.now()
   slots = choices(ride, pace(), now)
   townSlots = choices({...ride, weather:ride.weather.map(()=>ride.weather[0])}, pace(), now)
   $('arrive').disabled=!slots.length
@@ -512,7 +514,7 @@ function recalc(reset = false) {
   const eligible = slots.filter(s => matches(s, limits()))
   const first = dates.find(d => eligible.filter(s => s.date === d).length >= 10) ||
     eligible[0]?.date || dates[0]
-  if (reset || !dates.includes(day)) day = first
+  if (reset || !dates.includes(day)) day = ride.sample && dates.includes('2027-01-01') ? '2027-01-01' : first
   selected = chooseDay()
   render(true)
 }
@@ -611,6 +613,7 @@ $('runs').onclick = () =>
     'Produck MCP activity',
     '<p>' +
       ($('status').textContent === 'Check run' ? 'Latest attempt failed. ' : '') +
+      (ride?.sample ? 'The displayed example uses a recorded forecast. ' : '') +
       'Live requests go through the hosted router. Cached results are labeled separately.</p>' +
       ($('status').textContent === 'Check run' && !trace.length
         ? '<p>No router activity was reported for this attempt.</p>'
@@ -664,7 +667,7 @@ function download() {
 }
 let busy = false,
   slow
-async function load() {
+async function load(sample=false) {
   if (busy) return
   if ($('from').value.trim().toLowerCase() === $('to').value.trim().toLowerCase()) {
     $('error').textContent = 'Choose two different towns.' + (ride ? ' Previous route still shown.' : '')
@@ -692,19 +695,24 @@ async function load() {
   $('status').textContent = 'Connecting'
   $('runs').classList.remove('ok')
   try {
-    const res = await fetch('/plan', {
+    const res = sample ? await fetch('/sample.json') : await fetch(hosted ? '/api/plan' : '/plan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ from, to }),
       signal: AbortSignal.timeout(80000),
     })
+    if(!res.headers.get('content-type')?.includes('application/json'))throw new Error('Planner unavailable. Please retry in a moment.')
     const data = await res.json()
     trace = data.trace || []
     if (!res.ok) throw new Error(data.error || 'Unable to plan this ride.')
-    if (!choices(data, pace()).length) throw new Error('No complete forecast. Try a shorter ride.')
-    ride = { ...data, from, to }
-    $('status').textContent = 'Produck MCP'
-    $('runs').classList.add('ok')
+    if (!choices(data, pace(),sample?data.at:Date.now()).length) throw new Error('No complete forecast. Try a shorter ride.')
+    ride = { ...data, from, to, sample }
+    if(hosted){
+      $('sourceNote').hidden=false
+      $('sourceNote').textContent=sample?'Recorded ride · Edit the towns and press Plan route for a live forecast.':'Live forecast · '+data.a.name+' → '+data.b.name
+    }
+    $('status').textContent = sample ? 'Recorded' : 'Produck MCP'
+    $('runs').classList.toggle('ok',!sample)
     recalc(true)
     fitAfterTileError = $('mapAlert').hidden
     fit()
@@ -713,7 +721,7 @@ async function load() {
       (e.name === 'TimeoutError'
         ? 'Request timed out. Please try again.'
         : e.message === 'Failed to fetch'
-          ? 'Cannot reach the planner. Check your local server.'
+          ? 'Cannot reach the planner. Please try again.'
           : e.message) + (ride ? ' Previous route still shown.' : '')
     $('status').textContent = 'Check run'
     if (ride) {
@@ -749,7 +757,7 @@ $('swap').onclick = () => {
   $('planner').requestSubmit()
 }
 setInterval(() => {
-  if (ride && !busy && slots.some((r) => r.start < Date.now())) {
+  if (ride && !ride.sample && !busy && slots.some((r) => r.start < Date.now())) {
     if (selected.start < Date.now()) recalc()
     else {
       slots = slots.filter((r) => r.start >= Date.now())
@@ -758,4 +766,4 @@ setInterval(() => {
   }
 }, 60000)
 icons()
-load()
+load(hosted)

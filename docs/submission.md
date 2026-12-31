@@ -29,4 +29,4 @@ The planner is an experimental weather-fit tool, not a safety guarantee. Estimat
 - [Comparisons across recordings](matrix.md): origin-only and route-aware forecasts can agree or disagree; the results include tradeoffs rather than claiming that the route model always wins.
 - Run `npm ci --ignore-scripts` and `npm test` with Node 22+. The offline suite passed all 26 tests, plus the replay/report consistency checks. The hosted app starts with replay data without consuming live API calls until requested.
 
-[Download the original 103-second demo](https://github.com/slklnarnv/slipstream/releases/download/v1.2.0/Slipstream-demo.mp4) · [Live run at 01:12](validation.json) · [Earlier calls](routes.json) · [Setup and limitations](../README.md)
+**[Final polished 103-second demo](https://github.com/slklnarnv/slipstream/releases/download/v1.2.0/Slipstream-Final-Launch-Cut.mp4)** · [Download the original 103-second demo](https://github.com/slklnarnv/slipstream/releases/download/v1.2.0/Slipstream-demo.mp4) · [Live run at 01:12](validation.json) · [Earlier calls](routes.json) · [Setup and limitations](../README.md)

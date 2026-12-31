@@ -1,0 +1,11 @@
+node_modules/
+.env*
+*.log
+*.dpapi
+*.pem
+*.key
+*.gpx
+.DS_Store
+coverage/
+playwright-report/
+test-results/

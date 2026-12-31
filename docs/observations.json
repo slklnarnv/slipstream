@@ -1,0 +1,180 @@
+[
+  {
+    "at": "2026-12-30T17:04:44.843Z",
+    "route": "Amsterdam → Utrecht",
+    "km": 43.210546,
+    "points": 870,
+    "timezone": "Europe/Amsterdam",
+    "trace": [
+      {
+        "name": "search",
+        "label": "Discover 3 public or instant routes",
+        "tries": 1,
+        "ms": 2978,
+        "ok": true
+      },
+      {
+        "name": "execute",
+        "label": "Open-Meteo · Utrecht",
+        "route": "open-meteo-geocoding:get:/v1/search",
+        "tries": 1,
+        "ms": 1107,
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "execute",
+        "label": "Open-Meteo · Amsterdam",
+        "route": "open-meteo-geocoding:get:/v1/search",
+        "tries": 1,
+        "ms": 1187,
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "execute",
+        "label": "GraphHopper · cycling route",
+        "route": "graphhopper:get:/route",
+        "tries": 1,
+        "ms": 3711,
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "execute",
+        "label": "Open-Meteo · 13 checkpoints",
+        "route": "open-meteo:get:/v1/forecast",
+        "tries": 1,
+        "ms": 682,
+        "ok": true,
+        "status": 200
+      }
+    ],
+    "states": [
+      {
+        "label": "default",
+        "departure": "09:00",
+        "arrival": "Thu 31 Dec · Arrive 10:58",
+        "score": "Ride score 63/100",
+        "metrics": "4 km/h Avg. headwind 65% Peak rain chance 6°C Avg. temperature 37 km/h Peak gusts",
+        "summary": "Rain likely on the route. Toughest point at 28.8 km around 10:19.",
+        "zone": "Europe/Amsterdam · 09:00 – 10:58",
+        "speed": "22 km/h"
+      },
+      {
+        "label": "third date",
+        "departure": "14:00",
+        "arrival": "Fri 1 Jan · Arrive 15:58",
+        "score": "Ride score 50/100",
+        "metrics": "9 km/h Avg. headwind 88% Peak rain chance 3°C Avg. temperature 34 km/h Peak gusts",
+        "summary": "Rain likely on the route. Toughest point at 39.6 km around 15:48.",
+        "zone": "Europe/Amsterdam · 14:00 – 15:58",
+        "speed": "22 km/h"
+      },
+      {
+        "label": "slower",
+        "departure": "12:00",
+        "arrival": "Fri 1 Jan · Arrive 15:36",
+        "score": "Ride score 46/100",
+        "metrics": "13 km/h Avg. headwind 88% Peak rain chance 4°C Avg. temperature 41 km/h Peak gusts",
+        "summary": "Rain likely on the route. Strong gusts forecast. Toughest point at 39.6 km around 15:18.",
+        "zone": "Europe/Amsterdam · 12:00 – 15:36",
+        "speed": "12 km/h"
+      },
+      {
+        "label": "later",
+        "departure": "17:00",
+        "arrival": "Fri 1 Jan · Arrive 20:36",
+        "score": "Ride score 16/100",
+        "metrics": "14 km/h Avg. tailwind 83% Peak rain chance 3°C Avg. temperature 44 km/h Peak gusts",
+        "summary": "Leave at 12:00 for +30 points. Partly after dark or before sunrise. Rain likely on the route. Strong gusts forecast.",
+        "zone": "Europe/Amsterdam · 17:00 – 20:36",
+        "speed": "12 km/h"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-30T17:05:10.337Z",
+    "route": "Bengaluru → Devanahalli",
+    "km": 42.797017,
+    "points": 669,
+    "timezone": "Asia/Kolkata",
+    "trace": [
+      {
+        "name": "search",
+        "label": "Discover 3 public or instant routes",
+        "tries": 1,
+        "ms": 3176,
+        "ok": true
+      },
+      {
+        "name": "execute",
+        "label": "Open-Meteo · Bengaluru",
+        "route": "open-meteo-geocoding:get:/v1/search",
+        "tries": 1,
+        "ms": 1095,
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "execute",
+        "label": "Open-Meteo · Devanahalli",
+        "route": "open-meteo-geocoding:get:/v1/search",
+        "tries": 1,
+        "ms": 1132,
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "execute",
+        "label": "GraphHopper · cycling route",
+        "route": "graphhopper:get:/route",
+        "tries": 1,
+        "ms": 2656,
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "execute",
+        "label": "Open-Meteo · 13 checkpoints",
+        "route": "open-meteo:get:/v1/forecast",
+        "tries": 1,
+        "ms": 680,
+        "ok": true,
+        "status": 200
+      }
+    ],
+    "states": [
+      {
+        "label": "best",
+        "departure": "07:00",
+        "arrival": "Thu 31 Dec · Arrive 09:15",
+        "score": "Ride score 91/100",
+        "metrics": "5 km/h Avg. headwind 0% Peak rain chance 21°C Avg. temperature 27 km/h Peak gusts",
+        "summary": "Lower exposure to rain, wind and darkness. Toughest point at 28.5 km around 08:30.",
+        "zone": "Asia/Kolkata · 07:00 – 09:15",
+        "speed": "19 km/h"
+      },
+      {
+        "label": "afternoon",
+        "departure": "13:00",
+        "arrival": "Thu 31 Dec · Arrive 15:15",
+        "score": "Ride score 82/100",
+        "metrics": "7 km/h Avg. headwind 0% Peak rain chance 29°C Avg. temperature 34 km/h Peak gusts",
+        "summary": "Leave at 07:00 for +9 points. Peak gusts of 34 km/h.",
+        "zone": "Asia/Kolkata · 13:00 – 15:15",
+        "speed": "19 km/h"
+      },
+      {
+        "label": "slower",
+        "departure": "07:00",
+        "arrival": "Thu 31 Dec · Arrive 10:03",
+        "score": "Ride score 89/100",
+        "metrics": "6 km/h Avg. headwind 0% Peak rain chance 22°C Avg. temperature 31 km/h Peak gusts",
+        "summary": "Lower exposure to rain, wind and darkness. Toughest point at 42.8 km around 10:03.",
+        "zone": "Asia/Kolkata · 07:00 – 10:03",
+        "speed": "14 km/h"
+      }
+    ]
+  }
+]

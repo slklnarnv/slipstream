@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:04,113
+When should I leave for Utrecht? The weather changes over 43 km.
+
+2
+00:00:04,113 --> 00:00:08,380
+Choose a date. Each bar scores one departure hour along the whole ride.
+
+3
+00:00:08,380 --> 00:00:15,380
+An Amsterdam departure snapshot picks 16:00. Nine of 13 checkpoints match dark hours. At 14:00 all 13 match daylight.
+
+4
+00:00:15,380 --> 00:00:21,380
+Amsterdam across time also picks 14:00. Peak rain chance is 73% there and 88% along the route.
+
+5
+00:00:21,380 --> 00:00:27,443
+At 22 km/h the best start is 14:00. What if I ride more slowly?
+
+6
+00:00:27,443 --> 00:00:32,564
+At 12 km/h, leave at noon. The same route now takes 3 hours 36 minutes.
+
+7
+00:00:32,564 --> 00:00:37,923
+A 17:00 start gets a tailwind, but darkness and gusts drag the score down.
+
+8
+00:00:37,923 --> 00:00:43,739
+Follow 13 checkpoints. Each uses the forecast closest to your arrival time.
+
+9
+00:00:43,739 --> 00:00:50,855
+Wind direction is compared with the road ahead. Orange means a headwind.
+
+10
+00:00:50,855 --> 00:00:56,196
+Produck MCP search finds the routes. Execute makes the API calls.
+
+11
+00:00:56,196 --> 00:01:01,396
+Two town lookups feed GraphHopper. Its path determines where we request weather.
+
+12
+00:01:01,396 --> 00:01:11,312
+Now try Bengaluru to Devanahalli. Same workflow, different roads and time zone.
+
+13
+00:01:11,312 --> 00:01:16,135
+07:00 in India looks best. Notice the 21°C average along the ride.
+
+14
+00:01:16,135 --> 00:01:21,444
+At 13:00 the same ride averages 29°C. Starting earlier avoids the heat.
+
+15
+00:01:21,444 --> 00:01:27,474
+Identical town inputs stop before any Produck calls. The last good ride stays usable.
+
+16
+00:01:27,474 --> 00:01:36,958
+Export the full track to GPX or save the route on this device.
+
+17
+00:01:36,958 --> 00:01:42,858
+Plan on desktop or mobile. Powered by Produck MCP, GraphHopper and Open-Meteo.
+
+18
+00:01:43,000 --> 00:01:52,000
+Open docs/replay.html offline. Both full days give the same top hour with town and route forecasts at each tested speed.

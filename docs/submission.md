@@ -1,5 +1,7 @@
 # Slipstream · Can I leave at noon?
 
+**[Open the live planner](https://slipstream-quackathon.vercel.app/)** — no account or download required. Start with the recorded example or enter two towns and select **Plan route** for a fresh forecast.
+
 I need to cycle from Amsterdam to Utrecht by 14:00. Noon works on paper. But the forecast near the finish breaks my rain limit. If I ride slower, even 11:00 fails.
 
 Slipstream works backward from a deadline. It checks every hourly departure at each whole speed in my range, matching arrival times to weather along the route. I can inspect the exact checkpoint that rules out a start. When nothing fits, I can see how far the forecast misses my limits.

@@ -9,7 +9,7 @@ async function check() {
   delete process.env.PRODUCK_API_KEY
   process.env.PORT = '44769'
   const { server, split } = await import('../server.mjs')
-  const browser = await chromium.launch({ channel: 'chrome' })
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
   server.listen(44769,'127.0.0.1')
   try {
     for (const width of [1600,390,320]) {

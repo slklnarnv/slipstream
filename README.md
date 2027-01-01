@@ -6,7 +6,7 @@ At 22 km/h, yes, with two minutes to spare. But my last few kilometers have an 8
 
 **[Try Slipstream live — no login or download](https://slipstream-quackathon.vercel.app/) · [Watch the 103-second demo](docs/Slipstream-demo.mp4) · [Captions](docs/Slipstream.srt) · [Short write-up](docs/submission.md) · [Offline replay](docs/replay.html)**
 
-The live planner opens with a recorded example. Enter two towns and press **Plan route** to fetch a fresh route and forecast through Produck MCP. The API key remains server-side; the hosted demo limits public requests. Live forecasts were tested for Bengaluru → Devanahalli (42.8 km, Asia/Kolkata) and Kyoto → Osaka (51.5 km, Asia/Tokyo), as well as Amsterdam → Utrecht.
+The live planner opens with a recorded example. Select **Start walkthrough** to reset to the recorded Amsterdam ride and see three easy steps to reproduce the deadline decision without any live API call. Enter two towns and press **Plan route** to fetch a fresh route and forecast through Produck MCP. The API key remains server-side; the hosted demo limits public requests. Live forecasts were tested for Bengaluru → Devanahalli (42.8 km, Asia/Kolkata) and Kyoto → Osaka (51.5 km, Asia/Tokyo), as well as Amsterdam → Utrecht.
 
 On GitHub, use **Download raw file** on the HTML or video page and open the saved file. The replay works without a server, key or network.
 
@@ -77,7 +77,7 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). The initial Amsterdam → Utrecht 
 
 ### Optional browser regression test
 
-With Chrome installed, run `npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.66.1`, then `node tests/browser.cjs`. The test uses port 44769 on loopback, intercepts planner requests with the recorded routes, blocks remote tiles, simulates a 503 and checks recovery, local pace changes and keyboard interaction at desktop and phone widths. It needs no key.
+With Chrome installed, run `npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.66.1`, then `node tests/browser.cjs`. To test the hosted build, run `node build-site.mjs` and `node tests/hosted-browser.cjs`. Both scripts accept a `CHROME_PATH` override for the browser executable. The test uses port 44769 on loopback, intercepts planner requests with the recorded routes, blocks remote tiles, simulates a 503 and checks recovery, local pace changes and keyboard interaction at desktop and phone widths. It needs no key.
 
 ## Try it in two minutes
 

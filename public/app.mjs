@@ -270,10 +270,21 @@ const scene = `<svg class="scene" viewBox="0 0 350 145" aria-hidden="true">
 const limits = () => ({
   rain: +$('rain').value, gust: +$('gust').value || Infinity, daylight: !!$('light').value,
 })
-$('arrive').onclick=()=>{
+function arrival(guided=false){
   if(!ride||busy)return
   stopPreview()
   openArrival({data:ride,day,now:ride.sample?ride.at:Date.now(),recorded:ride.sample,title:ride.a.name+' → '+ride.b.name,pace:pace(),limits:limits()})
+  if(guided){
+    const guide=document.createElement('div')
+    guide.className='abGuide'
+    guide.setAttribute('role','note')
+    guide.innerHTML='<b>Try it in 3 steps</b><span>1. Set peak rain to 80%.</span><span>2. Set slower pace to 16 km/h.</span><span>3. Inspect 11:00 or set gusts to 40 km/h.</span>'
+    document.querySelector('dialog.arrivalBoard[open] .abFields')?.after(guide)
+  }
+}
+$('arrive').onclick=()=>arrival()
+$('demoStart').onclick=async()=>{
+  if(await load(true,true)) arrival(true)
 }
 function chooseDay() {
   const rows = slots.filter(r => r.date === day)
@@ -667,9 +678,9 @@ function download() {
 }
 let busy = false,
   slow
-async function load(sample=false) {
+async function load(sample=false, guided=false) {
   if (busy) return
-  if ($('from').value.trim().toLowerCase() === $('to').value.trim().toLowerCase()) {
+  if (!sample && $('from').value.trim().toLowerCase() === $('to').value.trim().toLowerCase()) {
     $('error').textContent = 'Choose two different towns.' + (ride ? ' Previous route still shown.' : '')
     return
   }
@@ -686,7 +697,7 @@ async function load(sample=false) {
   $('result').inert = true
   $('timeline').inert = true
   $('map').classList.add('fetching')
-  const from = $('from').value.trim(),
+  let from = $('from').value.trim(),
     to = $('to').value.trim()
   $('error').textContent = ''
   $('loading').hidden = false
@@ -705,7 +716,14 @@ async function load(sample=false) {
     const data = await res.json()
     trace = data.trace || []
     if (!res.ok) throw new Error(data.error || 'Unable to plan this ride.')
-    if (!choices(data, pace(),sample?data.at:Date.now()).length) throw new Error('No complete forecast. Try a shorter ride.')
+    if (!choices(data, guided?22:pace(),sample?data.at:Date.now()).length) throw new Error('No complete forecast. Try a shorter ride.')
+    if(sample){
+      from=data.a.name; to=data.b.name
+      $('from').value=from; $('to').value=to
+    }
+    if(guided){
+      $('pace').value='22'; $('rain').value='100'; $('gust').value=''; $('light').value=''
+    }
     ride = { ...data, from, to, sample }
     if(hosted){
       $('sourceNote').hidden=false
@@ -716,6 +734,7 @@ async function load(sample=false) {
     recalc(true)
     fitAfterTileError = $('mapAlert').hidden
     fit()
+    return true
   } catch (e) {
     $('error').textContent =
       (e.name === 'TimeoutError'
@@ -765,5 +784,6 @@ setInterval(() => {
     }
   }
 }, 60000)
+$('demoCard').hidden=!hosted
 icons()
 load(hosted)

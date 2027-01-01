@@ -10,7 +10,7 @@ Produck MCP search discovers three services. Four execute calls turn two towns i
 
 ## Judge walkthrough (about 60 seconds)
 
-Start on the [live planner](https://slipstream-quackathon.vercel.app/) or [download the standalone replay](https://github.com/slklnarnv/slipstream/releases/download/v1.2.0/replay.html). Choose the recorded Amsterdam → Utrecht example for January 1, 2027, with the December 31 05:35 UTC recording. Open **Arrive by** and keep the 14:00 deadline.
+Start on the [live planner](https://slipstream-quackathon.vercel.app/) or [download the standalone replay](https://github.com/slklnarnv/slipstream/releases/download/v1.2.0/replay.html). In the hosted planner select **Start walkthrough** to restore the recorded Amsterdam → Utrecht example for January 1, 2027, with the December 31 05:35 UTC recording and open **Arrive by** at 14:00. The standalone replay also has this recording; select it and open **Arrive by** manually if needed.
 
 | Change | Latest qualifying hourly start |
 | --- | --- |
@@ -27,6 +27,6 @@ The planner is an experimental weather-fit tool, not a safety guarantee. Estimat
 
 - [Live validation](validation.json): one discovery request and four executions succeeded on the first attempt in the December 31 recorded run.
 - [Comparisons across recordings](matrix.md): origin-only and route-aware forecasts can agree or disagree; the results include tradeoffs rather than claiming that the route model always wins.
-- Run `npm ci --ignore-scripts` and `npm test` with Node 22+. The offline suite passed all 26 tests, plus the replay/report consistency checks. The hosted app starts with replay data without consuming live API calls until requested.
+- Run `npm ci --ignore-scripts` and `npm test` with Node 22+. The offline suite passed all 28 tests, plus the replay/report consistency checks. The hosted app starts with replay data without consuming live API calls until requested. The guided walkthrough and return from live results were tested at desktop, 390 px and 320 px phone widths using recorded fixtures, without consuming credits.
 
 **[Final polished 103-second demo](https://github.com/slklnarnv/slipstream/releases/download/v1.2.0/Slipstream-Final-Launch-Cut.mp4)** · [Download the original 103-second demo](https://github.com/slklnarnv/slipstream/releases/download/v1.2.0/Slipstream-demo.mp4) · [Live run at 01:12](validation.json) · [Earlier calls](routes.json) · [Setup and limitations](../README.md)
